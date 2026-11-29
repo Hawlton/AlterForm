@@ -14,7 +14,7 @@ public class ArtworkController : Controller
     [Authorize]
     [ValidateAntiForgeryToken]
     [HttpPost("upload")]
-    public async Task<IActionResult> upload([FromForm] ArtworkDTO metadata, FormFile artwork)
+    public async Task<IActionResult> upload([FromForm] ContentDTO metadata, FormFile artwork)
     {
         return Ok();
     }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Radzen;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,11 +17,13 @@ builder.Services.AddRazorComponents()
     .AddAuthenticationStateSerialization();
 builder.Services.AddCascadingAuthenticationState();
 
+
 builder.Services.AddAntiforgery();
 
 builder.Services.AddRadzenComponents();
 builder.Services.AddControllers();
 builder.Services.AddDbContextFactory<AlterDB>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("AlterString")).UseSnakeCaseNamingConvention());
+builder.Services.AddDataProtection().PersistKeysToDbContext<AlterDB>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient(string.Empty, c =>

@@ -94,5 +94,5 @@ h1:focus {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-block: 3px;
+    margin-block: 5px;
 }

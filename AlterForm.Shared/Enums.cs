@@ -1,5 +1,16 @@
 namespace AlterForm;
 
+public enum ContentKind
+{
+    Artwork = 1,
+    Merchandise = 2,
+    SocialPost = 3,
+    SocialEvent = 4,
+    Video = 5,
+    Audio = 6,
+    Text = 7
+}
+
 public enum ContentVisibility
 {
     Public = 0,
@@ -16,12 +27,22 @@ public enum MaturityRating
     Extreme = 3,
 }
 
-public enum ModerationState
+public enum ContentModeration 
 {
     Ok = 0,
     PendingReview = 1,
     Quarantined = 2,
     Removed = 3,
+}
+
+public enum UserModeration
+{
+    Nominal = 0,
+    UploadDisabled = 1,
+    InteractionDisabled = 2,
+    ReadOnly = 3,
+    LoginDisabled = 4,
+
 }
 
 public enum TagKind
