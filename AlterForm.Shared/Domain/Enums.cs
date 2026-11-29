@@ -1,4 +1,4 @@
-namespace AlterForm;
+namespace AlterForm.Shared.Enums;
 
 public enum ContentKind
 {

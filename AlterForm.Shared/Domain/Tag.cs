@@ -1,4 +1,4 @@
-using AlterForm;
+using AlterForm.Shared.Enums;
 
 public sealed class Tag
 {
@@ -15,6 +15,17 @@ public sealed class Tag
     public ICollection<TagImplication> implied_by {get;} = new List<TagImplication>();
     public DateTimeOffset created_at {get; private set;} = DateTimeOffset.UtcNow;
     public bool is_alias => canonical_id != null;
+
+}
+
+public sealed class ContentTag
+{
+    public Guid ContentItemId { get; set; }
+    public int TagId { get; set; }
+    public Tag Tag { get; set; } = null!;
+    public TagSource Source { get; set; } = TagSource.Author;
+    public Guid? AddedByUserId { get; set; }
+    public DateTimeOffset AddedAt { get; private set; } = DateTimeOffset.UtcNow;
 }
 
 public sealed class TagImplication
@@ -24,15 +35,3 @@ public sealed class TagImplication
     public DateTimeOffset created_at {get; private set;} = DateTimeOffset.UtcNow;
 }
 
-public sealed class ContentTag
-{
-    public Guid content_item { get; set; }
-
-    public int tag_id { get; set; }
-
-    public TagSource source { get; set; } = TagSource.Author;
-
-    public Guid? added_by { get; set; }
-
-    public DateTimeOffset added_at { get; private set; } = DateTimeOffset.UtcNow;
-}

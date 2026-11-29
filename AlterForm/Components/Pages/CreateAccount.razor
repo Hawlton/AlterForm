@@ -1,5 +1,6 @@
 @page "/create_account"
 @using System.ComponentModel.DataAnnotations
+@using AlterForm.Shared.Enums;
 @using Microsoft.AspNetCore.Identity
 @inject NavigationManager nav
 @inject UserManager<AlterUser> user_manager
@@ -111,12 +112,12 @@
 
     public sealed class AccountForm
     {
-        [Required] [RegularExpression("^[A-Za-z0-9]+$")] [StringLength(32, MinimumLength = 3)] public string user_name {get;set;}
+        [Required] [RegularExpression("^[A-Za-z0-9]+$")] [StringLength(32, MinimumLength = 3)] public string? user_name {get;set;}
         [Required] [EmailAddress] public string? email {get;set;}
-        [Required] [RegularExpression("^[A-Za-z0-9]+$")] [StringLength(32, MinimumLength = 3)] public string species {get;set;}
+        [Required] [RegularExpression("^[A-Za-z0-9]+$")] [StringLength(32, MinimumLength = 3)] public string? species {get;set;}
         [Required] [DataType(DataType.Password)] [StringLength(32, MinimumLength = 10)] public string? pw {get;set;}
         [Required] [DataType(DataType.Password)] [Compare(nameof(pw))] public string? pw_confirm {get;set;}
         [Required] [Range(typeof(bool), "true", "true")] public bool tos_agreed {get;set;} = false;
-        public MaturityRating maturity_rating {get;set;} = MaturityRating.General;
+        [Required] [Range(0,3)] public MaturityRating maturity_rating {get;set;} = MaturityRating.General;
     }
 }

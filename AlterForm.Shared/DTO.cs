@@ -1,18 +1,14 @@
-using AlterForm;
-using Microsoft.AspNetCore.Components.Forms;
+using System.ComponentModel.DataAnnotations;
+using AlterForm.Shared.Enums;
+
+//Blazor EditForm and @title handle base64 encoding and anti-forgery tokens automatically when using ApiController or static form submission
 public class ContentDTO
 {
-    public ContentDTO(string _title, string _desc, List<string> _tags, IBrowserFile _data)
-    {
-        title = _title;
-        description = _desc;
-        tag_list = _tags;
-        data = _data;
-    }
-    public string title {get;set;}
-    public string description {get;set;}
-    public MaturityRating rating {get;set;}
-    public ContentKind kind {get;set;}
-    public List<string> tag_list {get;set;} 
-    public IBrowserFile data {get;set;}
+    [Required] [StringLength(3, MinimumLength = 50)] public string? title {get;set;}
+    [Required] public string? description {get;set;}
+    [Required] [Range(0,3)] public MaturityRating rating {get;set;} = MaturityRating.General;
+    [Required] [Range(0,7)] public ContentKind kind {get;set;} = ContentKind.Artwork;
+    [Required] [Range(0,3)] public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
+    [MinLength(1)] [MaxLength(30)] public List<string> tag_list {get;set;} = new();
+    public bool downloadable {get;set;} = false;
 }

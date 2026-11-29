@@ -17,6 +17,7 @@ public static class IdentitySeeder
         }
 
         // Dev admin account: Development only, credentials from user-secrets
+        // set these with: dotnet user-secrets set "AlterAdmin:Email" "youremail@domain.com" and repeat for AlterAdmin:Password
         if (!app.Environment.IsDevelopment()) return;
 
         var email = app.Configuration["AlterAdmin:Email"];
