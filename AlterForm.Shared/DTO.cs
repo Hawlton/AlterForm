@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using AlterForm.Shared.Enums;
+using AlterForm.Shared.Domain.Enums;
 
 //Blazor EditForm and @title handle base64 encoding and anti-forgery tokens automatically when using ApiController or static form submission
 public class ContentDTO

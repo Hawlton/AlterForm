@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using SkiaSharp;
-using AlterForm.Shared;
-using AlterForm.Shared.Enums;
+using AlterForm.Shared.Domain.Enums;
 using AlterForm.Shared.Utils;
+
+namespace AlterForm.Shared.Domain;
 
 public class Content
 {
@@ -12,8 +13,8 @@ public class Content
         title = !string.IsNullOrWhiteSpace(dto.title) && dto.title.Length > 30 ? dto.title : throw new ArgumentException("Invalid title submitted");
         description = AlterHtml.sanitize(dto.description);
         size = meta.alter_stream.Length;
-        kind = Enum.IsDefined(dto.kind) ? dto.kind : throw new ArgumentException("Invalid Content Kind submitted");
-        rating = Enum.IsDefined(dto.rating) ? dto.rating : throw new ArgumentException("Invalid Rating submitted");
+        kind = Enum.IsDefined<ContentKind>(dto.kind) ? dto.kind : throw new ArgumentException("Invalid Content Kind submitted");
+        rating = Enum.IsDefined<MaturityRating>(dto.rating) ? dto.rating : throw new ArgumentException("Invalid Rating submitted");
     }
     [Key] public Guid id {get;set;}
     public string? title {get;set;}
@@ -26,9 +27,8 @@ public class Content
     public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     public ContentModeration mod_state {get;set;} = ContentModeration.Ok;
     public List<Tag> tags {get;set;} = new();
-    public List<Guid> liked_by {get;set;} = new();
-    public List<Guid> comments {get;set;} = new();
-    public bool enable_downloads {get;set;} = false;
+    public bool enable_downloads {get;set;} = false; // remove this option
+    public bool enable_comments {get;set;} = true;
 
 }
 

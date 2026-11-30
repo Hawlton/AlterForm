@@ -1,4 +1,6 @@
-using AlterForm.Shared.Enums;
+using AlterForm.Shared.Domain.Enums;
+
+namespace AlterForm.Shared.Domain;
 
 public sealed class Tag
 {

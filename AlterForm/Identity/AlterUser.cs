@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using AlterForm.Shared.Domain.Enums;
 
 namespace AlterForm;
 
@@ -10,8 +11,6 @@ public class AlterUser : IdentityUser<Guid>
     public byte[] avatar_bytes {get;set;} = []; // I know, I don't feel like dealing with s3 buckets rn.
     public byte[] banner_bytes {get;set;} = []; // You've done worse don't judge.
     public MaturityRating maturity_ceiling {get;set;} = MaturityRating.General;
-    public List<Guid> published_content {get;set;} = new();
-    public List<Guid> liked_content {get;set;} = new();
     public List<Guid> followed_users {get;set;} = new();
     public List<Guid> blocked_users {get;set;} = new();
     public List<string> moderation_notes {get;set;} = new();

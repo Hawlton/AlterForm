@@ -1,4 +1,16 @@
-namespace AlterForm.Shared.Enums;
+namespace AlterForm.Shared.Domain.Enums;
+
+public enum ConfigKey
+{
+    size_limit = 0,
+    pixel_limit = 1,
+    tag_limit = 2,
+    post_rate_limit = 3,
+    comment_rate_limit = 4,
+    message_rate_limit = 5,
+    comment_limit = 6,
+    Theme = 7
+}
 
 public enum ContentKind
 {
