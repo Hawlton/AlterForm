@@ -17,7 +17,7 @@ partial class AlterDBModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129230749_BigrMigration";
+    public override string LastMigrationId => "20261201015309_SiteSettings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,70 @@ partial class AlterDBModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("AlterForm.AlterSetting", b =>
+            {
+                var id = b.Property<int>("id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Theme")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("theme");
+
+                b.Property<int>("comment_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("comment_limit");
+
+                b.Property<int>("comment_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("comment_rate_limit");
+
+                b.Property<int>("message_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("message_rate_limit");
+
+                b.Property<long>("pixel_limit")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pixel_limit");
+
+                b.Property<int>("post_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("post_rate_limit");
+
+                b.Property<long>("size_limit")
+                    .HasColumnType("bigint")
+                    .HasColumnName("size_limit");
+
+                b.Property<int>("tag_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("tag_limit");
+
+                b.Property<string>("update_reason")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasColumnName("update_reason");
+
+                b.Property<DateTimeOffset>("updated_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<string>("updated_by")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("id")
+                    .HasName("pk_settings");
+
+                b.ToTable("settings");
+            });
 
         modelBuilder.Entity("AlterForm.AlterUser", b =>
             {
@@ -129,11 +193,6 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid[]")
                     .HasColumnName("followed_users");
 
-                b.PrimitiveCollection<List<Guid>>("liked_content")
-                    .IsRequired()
-                    .HasColumnType("uuid[]")
-                    .HasColumnName("liked_content");
-
                 b.Property<int>("maturity_ceiling")
                     .HasColumnType("integer")
                     .HasColumnName("maturity_ceiling");
@@ -151,11 +210,6 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text[]")
                     .HasColumnName("moderation_notes");
-
-                b.PrimitiveCollection<List<Guid>>("published_content")
-                    .IsRequired()
-                    .HasColumnType("uuid[]")
-                    .HasColumnName("published_content");
 
                 b.HasKey("Id")
                     .HasName("pk_asp_net_users");

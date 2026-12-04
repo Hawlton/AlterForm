@@ -96,3 +96,9 @@ h1:focus {
     align-items: center !important;
     margin-block: 5px;
 }
+
+.col-container{
+    display: flex !important;
+    flex-direction: column !important;
+    margin-block: 5px !important;
+}

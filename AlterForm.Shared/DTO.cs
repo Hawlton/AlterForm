@@ -1,11 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using AlterForm.Shared.Domain.Enums;
 
-//Blazor EditForm and @title handle base64 encoding and anti-forgery tokens automatically when using ApiController or static form submission
+
+//[SupplyParameterFromForm] is fucky in WASM. Works best in static server pages 
+//[ApiController] is better for uploads since it still has form validation, anti-forgery, and base64 encoding built in
+
 public class ContentDTO
 {
-    [Required] [StringLength(3, MinimumLength = 50)] public string? title {get;set;}
-    [Required] public string? description {get;set;}
+    [Required] [StringLength(50, MinimumLength = 3)] public string? title {get;set;}
+    [Required] [StringLength(5000, MinimumLength = 3)] public string? description {get;set;}
     [Required] [Range(0,3)] public MaturityRating rating {get;set;} = MaturityRating.General;
     [Required] [Range(0,7)] public ContentKind kind {get;set;} = ContentKind.Artwork;
     [Required] [Range(0,3)] public ContentVisibility visibility {get;set;} = ContentVisibility.Public;

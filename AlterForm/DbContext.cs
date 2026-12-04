@@ -16,15 +16,6 @@ public class AlterDB : IdentityDbContext<AlterUser, IdentityRole<Guid>, Guid>, I
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
-        builder.Entity<AlterSetting>(e =>
-        {
-            e.ToTable("settings");
-            e.HasKey(s => s.id);
-            e.HasIndex(s => s.key).IsUnique();
-            e.Property(s => s.key).HasMaxLength(128).IsRequired();
-            e.Property(s => s.value).HasMaxLength(2048);
-        });
     }
 
 }

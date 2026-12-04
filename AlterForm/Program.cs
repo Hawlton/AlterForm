@@ -1,11 +1,10 @@
 using AlterForm;
 using AlterForm.Components;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Radzen;
-using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +16,7 @@ builder.Services.AddRazorComponents()
     .AddAuthenticationStateSerialization();
 builder.Services.AddCascadingAuthenticationState();
 
+builder.Services.AddSingleton<AlterConfig>();
 
 builder.Services.AddAntiforgery();
 
@@ -84,7 +84,13 @@ builder.Services.AddAuthentication(options =>
 }).AddIdentityCookies();
 
 var app = builder.Build();
-await IdentitySeeder.SeedAsync(app);
+
+await IdentitySeeder.SeedAsync(app); // Seed admin account in dev mode.
+using(var scope = app.Services.CreateScope())
+{
+    var af_init_settings = scope.ServiceProvider.GetRequiredService<AlterConfig>();
+    await af_init_settings.init_config(); // initialize AF Site settings
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

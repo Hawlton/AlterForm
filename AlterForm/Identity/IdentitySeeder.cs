@@ -13,7 +13,7 @@ public static class IdentitySeeder
         {
             if (await role_manager.RoleExistsAsync(role)) continue;
             var result = await role_manager.CreateAsync(new IdentityRole<Guid>(role));
-            if (!result.Succeeded) throw new InvalidOperationException($"Seeding role '{role}' failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+            if (!result.Succeeded) throw new InvalidOperationException($"[//AlterForm//] [//Error//] Seeding role '{role}' failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
         }
 
         // Dev admin account: Development only, credentials from user-secrets
@@ -30,13 +30,13 @@ public static class IdentitySeeder
         {
             user = new AlterUser { UserName = email, Email = email, EmailConfirmed = true };
             var created = await user_manager.CreateAsync(user, password);
-            if (!created.Succeeded) throw new InvalidOperationException($"Seeding dev admin failed: {created.Errors.ToString()}");
+            if (!created.Succeeded) throw new InvalidOperationException($"[//AlterForm//] [//Error//] Seeding dev admin failed: {created.Errors.ToString()}");
             var created_user = await user_manager.FindByEmailAsync(email);
             if(created_user == null) throw new InvalidOperationException("This shouldn't be possible");
             await user_manager.AddToRoleAsync(created_user, AlterRoles.Administrator);
 
         }
-        else Console.WriteLine($"Found Admin Account: {user.Email}");
+        else Console.WriteLine($"[//AlterForm//] Found Admin Account: {user.Email}");
 
         if (!await user_manager.IsInRoleAsync(user, AlterRoles.Administrator)) await user_manager.AddToRoleAsync(user, AlterRoles.Administrator);
     }
