@@ -1,0 +1,179 @@
+@rendermode InteractiveWebAssembly
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+@using AlterForm.Shared
+@using AlterForm.Shared.Domain.Enums
+@inject HttpClient http
+@inject DialogService dialog
+@inject NavigationManager nav
+
+
+<RadzenCard class="form-block" Style="max-width: 1200px">
+    <EditForm Model="dto" OnValidSubmit="upload">
+        <div class="col-container">
+            <label for="title">Title</label>
+            <InputText @bind-Value="dto.title" class="rz-textbox" id="title"></InputText>
+        </div>
+        <div class="row-container">
+            <div>
+                <label for="rating">Rating</label>
+                <InputSelect @bind-Value="dto.rating" class="rz-textbox" id="rating">
+                    @foreach(var r in Enum.GetNames<MaturityRating>())
+                    {
+                        <option value="@r">@r</option>
+                    }
+                </InputSelect>
+            </div>
+            <div>
+                <label for="kind">Kind</label>
+                <InputSelect @bind-Value="dto.kind" class="rz-textbox" id="kind">
+                    @foreach(var k in Enum.GetNames<ContentKind>())
+                    {
+                        <option value="@k">@k</option>
+                    }
+                </InputSelect>
+            </div>
+            <div>
+                <lable for="visibility">Visibility</lable>
+                <InputSelect @bind-Value="dto.visibility" class="rz-textbox" id="visibility">
+                    @foreach(var v in Enum.GetNames<ContentVisibility>())
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </InputSelect>
+            </div>
+            <div>
+                <label for="downloadable">Comments Enabled</label>
+                <InputCheckbox @bind-Value="dto.comments_enabled" id="downloadable"></InputCheckbox>
+            </div>
+        </div>
+        <div>
+        </div>
+        <div>
+            <label for="description">Description</label>
+            <RadzenHtmlEditor Style="height: 400px; margin: 8px" >
+                <RadzenHtmlEditorBold></RadzenHtmlEditorBold>
+                <RadzenHtmlEditorAlignLeft></RadzenHtmlEditorAlignLeft>
+                <RadzenHtmlEditorAlignCenter></RadzenHtmlEditorAlignCenter>
+                <RadzenHtmlEditorAlignRight></RadzenHtmlEditorAlignRight>
+                <RadzenHtmlEditorFontName></RadzenHtmlEditorFontName>
+                <RadzenHtmlEditorFontSize></RadzenHtmlEditorFontSize>
+                <RadzenHtmlEditorLink></RadzenHtmlEditorLink>
+                <RadzenHtmlEditorColor></RadzenHtmlEditorColor>
+            </RadzenHtmlEditor>
+        </div>
+        <hr />
+        <div>
+            <h4>Tags</h4>
+            <div style="margin-block: 5px">
+                <input @bind="tag_entry" @bind:event="oninput" autocapitalize="off" spellcheck="false" @onkeydown="tag_field_keypress" placeholder="Add Tag." class="rz-textbox"></input>
+                <RadzenButton ButtonType="ButtonType.Button" Icon="add" Click="add_tag"></RadzenButton>
+            </div>
+            <RadzenCard Variant="Variant.Outlined">
+                <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.75rem">
+                    @foreach(var tag in dto.tag_list)
+                    {
+                        <RadzenChip Text="@tag" ChipStyle="BadgeStyle.Secondary" Close="@(args => remove_tag(tag))" ></RadzenChip>
+                    }
+                </RadzenStack>
+            </RadzenCard>
+        </div>
+    </EditForm>
+</RadzenCard>
+<div>
+    <RadzenCard>
+        <label for="main_file">Select File</label>
+    </RadzenCard>
+    @if(!String.IsNullOrEmpty(base64_preview))
+    {
+        <RadzenCard>
+            <h4>Preview</h4>
+            <img src="@base64_preview" />
+        </RadzenCard>
+    }
+</div>
+
+
+@code {
+    [Parameter] public AlterSetting config {get;set;} = new();
+    public ContentDTO dto {get;set;} = new();
+    public IBrowserFile? submission {get;set;} 
+    public IBrowserFile? custom_thumbnail {get;set;}
+    [MaxLength(20)] public string? tag_entry {get;set;} 
+    public string? base64_preview {get;set;}
+
+    async Task file_selected(InputFileChangeEventArgs e)
+    {
+        if(e.File == null || await validate_client_file(e.File, "Main File") == false) return;
+        var preview = await e.File.RequestImageFileAsync("image/jpeg", 480, 480);
+        var img_file = await e.File.RequestImageFileAsync(e.File.ContentType, 10000, 10000);
+        submission = img_file;
+        await using var stream = preview.OpenReadStream(config.size_limit);
+        using var mstream = new MemoryStream();
+        await mstream.CopyToAsync(stream);
+        base64_preview = $"data:image/jpeg;base64,{Convert.ToBase64String(mstream.ToArray())}";
+    }
+
+    // This is mostly just for UX. RequestImageFileAsync uses the browser to attempt a conversion
+    // There's no guarantee it will return what it says it will and it shouldn't be trusted
+    // adding support for videos should be trivial once images are working.
+    // Pdfs should be able to just sit in an iframe after being sanitized
+
+    async Task<bool> validate_client_file(IBrowserFile client_file, string file_type)
+    {
+        string error_title = $"{file_type} Error";
+        if(client_file.Size > config.size_limit)
+        {
+            await dialog.Alert($"Max File Size: {Globals.donkey_readable(config.size_limit)}", error_title , new AlertOptions{OkButtonText="Ok"});
+            return false;
+        }
+        return true;
+    }
+
+    async Task thumbnail_selected(InputFileChangeEventArgs e)
+    {
+        if(e.File == null || await validate_client_file(e.File, "Custom Thumbnail") == false) return;
+        custom_thumbnail = await e.File.RequestImageFileAsync("image/webp", 150, 150);
+    }
+    async Task upload()
+    {
+        if(submission == null)
+        {
+            await dialog.Alert("Please select a valid submission file", "No file selected", new AlertOptions{OkButtonText="Ok"});
+            return;
+        }
+        using var metadata = JsonContent.Create(dto);
+        using var post = new MultipartFormDataContent();
+        if(custom_thumbnail != null) post.Add(new StreamContent(custom_thumbnail.OpenReadStream(config.size_limit)), "thumbnail");
+        post.Add(new StreamContent(submission.OpenReadStream(config.size_limit)), "artwork");
+        post.Add(metadata, "metadata");
+        var response = await http.PostAsync("/api/Artwork/upload", post);
+        response.EnsureSuccessStatusCode();
+        if(response.IsSuccessStatusCode) nav.NavigateTo("/");
+    }
+
+    void tag_field_keypress(KeyboardEventArgs e)
+    {
+        Console.WriteLine($"Tag Field Key Press: {e.Key}");
+        if(e.Key == "Enter" || e.Key == ",")
+        {
+            Console.WriteLine($"Adding Tag: {tag_entry}");
+            add_tag();
+        }
+
+    }
+
+    void add_tag()
+    {
+        if(string.IsNullOrWhiteSpace(tag_entry)) return;
+        dto.tag_list.Add(Globals.sanitize(tag_entry)); // Perform server side check as well. This is just for UX
+        tag_entry = null;
+    }
+
+    void remove_tag(string tag)
+    {
+        if(dto.tag_list.Contains(tag)) dto.tag_list.Remove(tag);
+    }
+
+
+}

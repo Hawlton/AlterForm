@@ -17,7 +17,7 @@ partial class AlterDBModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201015309_SiteSettings";
+    public override string LastMigrationId => "20261206060125_AddArtwork";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,70 +27,6 @@ partial class AlterDBModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
-
-        modelBuilder.Entity("AlterForm.AlterSetting", b =>
-            {
-                var id = b.Property<int>("id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<string>("Theme")
-                    .IsRequired()
-                    .HasMaxLength(30)
-                    .HasColumnType("character varying(30)")
-                    .HasColumnName("theme");
-
-                b.Property<int>("comment_limit")
-                    .HasColumnType("integer")
-                    .HasColumnName("comment_limit");
-
-                b.Property<int>("comment_rate_limit")
-                    .HasColumnType("integer")
-                    .HasColumnName("comment_rate_limit");
-
-                b.Property<int>("message_rate_limit")
-                    .HasColumnType("integer")
-                    .HasColumnName("message_rate_limit");
-
-                b.Property<long>("pixel_limit")
-                    .HasColumnType("bigint")
-                    .HasColumnName("pixel_limit");
-
-                b.Property<int>("post_rate_limit")
-                    .HasColumnType("integer")
-                    .HasColumnName("post_rate_limit");
-
-                b.Property<long>("size_limit")
-                    .HasColumnType("bigint")
-                    .HasColumnName("size_limit");
-
-                b.Property<int>("tag_limit")
-                    .HasColumnType("integer")
-                    .HasColumnName("tag_limit");
-
-                b.Property<string>("update_reason")
-                    .IsRequired()
-                    .HasMaxLength(1000)
-                    .HasColumnType("character varying(1000)")
-                    .HasColumnName("update_reason");
-
-                b.Property<DateTimeOffset>("updated_at")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_at");
-
-                b.Property<string>("updated_by")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("updated_by");
-
-                b.HasKey("id")
-                    .HasName("pk_settings");
-
-                b.ToTable("settings");
-            });
 
         modelBuilder.Entity("AlterForm.AlterUser", b =>
             {
@@ -222,6 +158,240 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.Artwork", b =>
+            {
+                b.Property<Guid>("id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("content_type")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("content_type");
+
+                b.Property<string>("description")
+                    .HasColumnType("text")
+                    .HasColumnName("description");
+
+                b.Property<bool>("enable_comments")
+                    .HasColumnType("boolean")
+                    .HasColumnName("enable_comments");
+
+                b.Property<string>("file_path")
+                    .HasColumnType("text")
+                    .HasColumnName("file_path");
+
+                b.Property<int>("kind")
+                    .HasColumnType("integer")
+                    .HasColumnName("kind");
+
+                b.Property<int>("mod_state")
+                    .HasColumnType("integer")
+                    .HasColumnName("mod_state");
+
+                b.Property<int>("rating")
+                    .HasColumnType("integer")
+                    .HasColumnName("rating");
+
+                b.Property<int>("res_x")
+                    .HasColumnType("integer")
+                    .HasColumnName("res_x");
+
+                b.Property<int>("res_y")
+                    .HasColumnType("integer")
+                    .HasColumnName("res_y");
+
+                b.Property<long>("size")
+                    .HasColumnType("bigint")
+                    .HasColumnName("size");
+
+                b.Property<byte[]>("thumbnail")
+                    .HasColumnType("bytea")
+                    .HasColumnName("thumbnail");
+
+                b.Property<string>("title")
+                    .HasColumnType("text")
+                    .HasColumnName("title");
+
+                b.Property<int>("visibility")
+                    .HasColumnType("integer")
+                    .HasColumnName("visibility");
+
+                b.HasKey("id")
+                    .HasName("pk_artwork");
+
+                b.ToTable("artwork");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
+            {
+                var id = b.Property<int>("id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<Guid?>("Artworkid")
+                    .HasColumnType("uuid")
+                    .HasColumnName("artworkid");
+
+                b.Property<int?>("Tagid")
+                    .HasColumnType("integer")
+                    .HasColumnName("tagid");
+
+                b.Property<int?>("canonical_id")
+                    .HasColumnType("integer")
+                    .HasColumnName("canonical_id");
+
+                b.Property<DateTimeOffset>("created_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<string>("description")
+                    .HasColumnType("text")
+                    .HasColumnName("description");
+
+                b.Property<string>("display_name")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("display_name");
+
+                b.Property<bool>("is_locked")
+                    .HasColumnType("boolean")
+                    .HasColumnName("is_locked");
+
+                b.Property<int>("kind")
+                    .HasColumnType("integer")
+                    .HasColumnName("kind");
+
+                b.Property<string>("slug")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("slug");
+
+                b.Property<int>("use_count")
+                    .HasColumnType("integer")
+                    .HasColumnName("use_count");
+
+                b.HasKey("id")
+                    .HasName("pk_tags");
+
+                b.HasIndex("Artworkid")
+                    .HasDatabaseName("ix_tags_artworkid");
+
+                b.HasIndex("Tagid")
+                    .HasDatabaseName("ix_tags_tagid");
+
+                b.ToTable("tags");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.TagImplication", b =>
+            {
+                var id = b.Property<int>("id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int?>("Tagid")
+                    .HasColumnType("integer")
+                    .HasColumnName("tagid");
+
+                b.Property<int?>("Tagid1")
+                    .HasColumnType("integer")
+                    .HasColumnName("tagid1");
+
+                b.Property<int>("child_id")
+                    .HasColumnType("integer")
+                    .HasColumnName("child_id");
+
+                b.Property<DateTimeOffset>("created_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<int>("parent_id")
+                    .HasColumnType("integer")
+                    .HasColumnName("parent_id");
+
+                b.HasKey("id")
+                    .HasName("pk_tag_implication");
+
+                b.HasIndex("Tagid")
+                    .HasDatabaseName("ix_tag_implication_tagid");
+
+                b.HasIndex("Tagid1")
+                    .HasDatabaseName("ix_tag_implication_tagid1");
+
+                b.ToTable("tag_implication");
+            });
+
+        modelBuilder.Entity("AlterSetting", b =>
+            {
+                var id = b.Property<int>("id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Theme")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasColumnName("theme");
+
+                b.Property<int>("comment_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("comment_limit");
+
+                b.Property<int>("comment_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("comment_rate_limit");
+
+                b.Property<int>("message_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("message_rate_limit");
+
+                b.Property<long>("pixel_limit")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pixel_limit");
+
+                b.Property<int>("post_rate_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("post_rate_limit");
+
+                b.Property<long>("size_limit")
+                    .HasColumnType("bigint")
+                    .HasColumnName("size_limit");
+
+                b.Property<int>("tag_limit")
+                    .HasColumnType("integer")
+                    .HasColumnName("tag_limit");
+
+                b.Property<string>("update_reason")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasColumnName("update_reason");
+
+                b.Property<DateTimeOffset>("updated_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<string>("updated_by")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("id")
+                    .HasName("pk_settings");
+
+                b.ToTable("settings");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -409,6 +579,32 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
+            {
+                b.HasOne("AlterForm.Shared.Domain.Artwork", null)
+                    .WithMany("tags")
+                    .HasForeignKey("Artworkid")
+                    .HasConstraintName("fk_tags_artwork_artworkid");
+
+                b.HasOne("AlterForm.Shared.Domain.Tag", null)
+                    .WithMany("aliases")
+                    .HasForeignKey("Tagid")
+                    .HasConstraintName("fk_tags_tags_tagid");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.TagImplication", b =>
+            {
+                b.HasOne("AlterForm.Shared.Domain.Tag", null)
+                    .WithMany("implied_by")
+                    .HasForeignKey("Tagid")
+                    .HasConstraintName("fk_tag_implication_tags_tagid");
+
+                b.HasOne("AlterForm.Shared.Domain.Tag", null)
+                    .WithMany("implies")
+                    .HasForeignKey("Tagid1")
+                    .HasConstraintName("fk_tag_implication_tags_tagid1");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -464,6 +660,20 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.Artwork", b =>
+            {
+                b.Navigation("tags");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
+            {
+                b.Navigation("aliases");
+
+                b.Navigation("implied_by");
+
+                b.Navigation("implies");
             });
 #pragma warning restore 612, 618
     }

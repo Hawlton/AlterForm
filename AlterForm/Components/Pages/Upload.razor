@@ -1,0 +1,11 @@
+@page "/upload"
+@using AlterForm.Client.Pages
+@using Microsoft.AspNetCore.Authorization
+@inject AlterConfig config
+@attribute [Authorize]
+
+<PageTitle>Upload</PageTitle>
+<h4>Upload</h4>
+
+<ClientUpload config="config.current_config"></ClientUpload>
+

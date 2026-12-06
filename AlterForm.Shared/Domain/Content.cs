@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using SkiaSharp;
 using AlterForm.Shared.Domain.Enums;
-using AlterForm.Shared.Utils;
+using AlterForm.Shared.AntiPatterns;
 
 namespace AlterForm.Shared.Domain;
 
@@ -20,44 +20,46 @@ public class Content
     public string? title {get;set;}
     public string? description {get;set;}
     public string content_type {get;set;} = "image/png";
-    public string file_path {get;set;} = Globals.af_content;
+    public string? file_path {get;set;} 
     public long size {get;set;} = 0;
     public ContentKind kind {get;set;}
     public MaturityRating rating {get;set;} = MaturityRating.General;
     public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     public ContentModeration mod_state {get;set;} = ContentModeration.Ok;
     public List<Tag> tags {get;set;} = new();
-    public bool enable_downloads {get;set;} = false; // remove this option
     public bool enable_comments {get;set;} = true;
 
 }
 
 public class ContentMeta
 {
-    public ContentMeta(MemoryStream ms, List<Tag> tags, Guid author)
+    public ContentMeta(MemoryStream ms, List<Tag> tags, Guid author, string path)
     {
         alter_stream = ms.Length < Globals.size_limit ? ms : throw new ArgumentException("Too Big");
         resolved_tags = tags;
         verified_author = author;
+        file_path = path;
     }
     public MemoryStream alter_stream {get;set;}
     public List<Tag> resolved_tags {get;set;}
     public Guid verified_author {get;set;}
+    public string file_path {get;set;}
 }
 
 public class Artwork : Content
 {
-private Artwork(ContentDTO dto, ContentMeta meta) : base(dto, meta) => thumbnail = generate_thumbnail(meta.alter_stream);
+    public Artwork() {}
+    private Artwork(ContentDTO dto, ContentMeta meta) : base(dto, meta) => thumbnail = generate_thumbnail(meta.alter_stream);
 
-public static async Task<Artwork> CreateAsync(ContentDTO dto, ContentMeta meta) // Using this proxy constructor for async thumbnail generation
-{
-    meta.alter_stream.Position = 0;
-    return new Artwork(dto, meta);
-}
+    public static async Task<Artwork> CreateAsync(ContentDTO dto, ContentMeta meta) // Using this proxy constructor for async thumbnail generation
+    {
+        meta.alter_stream.Position = 0;
+        return new Artwork(dto, meta);
+    }
     
     public int res_x {get;set;}
     public int res_y {get;set;}
-    public byte[] thumbnail {get;set;}
+    public byte[]? thumbnail {get;set;}
     static readonly SKColorSpace color_space = SKColorSpace.CreateSrgb();
     byte[] generate_thumbnail(MemoryStream original)
     {

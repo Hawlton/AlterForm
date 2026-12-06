@@ -15,9 +15,9 @@ public enum ConfigKey
 public enum ContentKind
 {
     Artwork = 1,
-    Merchandise = 2,
-    SocialPost = 3,
-    SocialEvent = 4,
+    // Merchandise = 2,
+    // SocialPost = 3,
+    // SocialEvent = 4,
     Video = 5,
     Audio = 6,
     Text = 7
@@ -26,9 +26,8 @@ public enum ContentKind
 public enum ContentVisibility
 {
     Public = 0,
-    Unlisted = 1,
-    FollowersOnly = 2,
-    Private = 3,
+    FollowersOnly = 1,
+    Private = 2,
 }
 
 public enum MaturityRating
@@ -54,6 +53,7 @@ public enum UserModeration
     InteractionDisabled = 2,
     ReadOnly = 3,
     LoginDisabled = 4,
+    TagCreationDisabled = 5,
 
 }
 

@@ -1,5 +1,13 @@
+using System.Security.Claims;
+using AlterForm.ServerUtils;
+using AlterForm.Shared;
+using AlterForm.Shared.AntiPatterns;
+using AlterForm.Shared.Domain;
+using AlterForm.Shared.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AlterForm;
 
@@ -7,15 +15,54 @@ namespace AlterForm;
 [Route("api/[controller]")]
 public class ArtworkController : Controller
 {
-    private readonly AlterDB db;
+    private readonly IDbContextFactory<AlterDB> context;
+    private readonly AlterConfig config;
+    private readonly UserManager<AlterUser> user_mgr;
 
-    public ArtworkController(AlterDB _db) => db =_db;
+    public ArtworkController(IDbContextFactory<AlterDB> _context, AlterConfig _config, UserManager<AlterUser> _user_mgr) => (context, config, user_mgr) = (_context, _config, _user_mgr);
 
     [Authorize]
     [ValidateAntiForgeryToken]
     [HttpPost("upload")]
-    public async Task<IActionResult> upload([FromForm] ContentDTO metadata, IFormFile artwork)
+    public async Task<IActionResult> upload([FromForm] ContentDTO metadata, IFormFile artwork, IFormFile? thumbnail)
     {
+        bool file_written = false;
+        Guid user_id = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("Could not parse user id guid"));
+        var user = await user_mgr.FindByIdAsync(user_id.ToString());
+        if(user == null || user.mod_state == UserModeration.LoginDisabled) return BadRequest("User not found or banned");
+        if(user.mod_state == UserModeration.UploadDisabled || user.mod_state == UserModeration.ReadOnly) return BadRequest($"Upload Restricted: {user.mod_state_reason}");
+        string filename = $"{user.UserName}_{Guid.CreateVersion7()}.png";
+        string filepath = Path.Combine(Globals.af_content, filename);
+        try
+        {
+            var resolve_context = await context.CreateDbContextAsync();
+            var tag_resolver = new AlterResolve(metadata.tag_list, resolve_context, user);
+            List<Tag> resolved_tags = await tag_resolver.resolve_async();
+
+
+            using var img_stream = new MemoryStream();
+            await artwork.CopyToAsync(img_stream);
+            var alter_img = await AlterEncode.alter_stream(img_stream);
+            await System.IO.File.WriteAllBytesAsync(filepath, alter_img);
+            file_written = true;
+
+            using var thumb_stream = new MemoryStream();
+            if(thumbnail == null) await artwork.CopyToAsync(thumb_stream);
+            else await thumbnail.CopyToAsync(thumb_stream);
+
+            var meta = new ContentMeta(thumb_stream, resolved_tags, user_id, filepath);
+            var new_art = await Artwork.CreateAsync(metadata, meta);
+            var art_context = await context.CreateDbContextAsync();
+            art_context.artwork.Add(new_art);
+            await art_context.SaveChangesAsync();
+
+        }catch(Exception ex)
+        {
+            if(file_written) System.IO.File.Delete(filepath);
+            Console.WriteLine($"Malformed request received. Error: {ex.Message} from user: {user.UserName}");
+            if(config.alter_debug == true) return BadRequest(ex.Message);
+            else return BadRequest();
+        }
         return Ok();
     }
 

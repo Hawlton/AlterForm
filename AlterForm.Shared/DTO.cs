@@ -13,5 +13,5 @@ public class ContentDTO
     [Required] [Range(0,7)] public ContentKind kind {get;set;} = ContentKind.Artwork;
     [Required] [Range(0,3)] public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     [MinLength(1)] [MaxLength(30)] public List<string> tag_list {get;set;} = new();
-    public bool downloadable {get;set;} = false;
+    public bool comments_enabled {get;set;} = false;
 }
