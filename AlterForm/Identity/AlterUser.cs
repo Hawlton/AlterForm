@@ -9,7 +9,7 @@ public class AlterUser : IdentityUser<Guid>
     public string? current_species {get;set;}
     public string bio {get;set;} = "Nothing here but us chickens";
     public byte[] avatar_bytes {get;set;} = []; // I know, I don't feel like dealing with s3 buckets rn.
-    public byte[] banner_bytes {get;set;} = []; // You've done worse don't judge.
+    public byte[] banner_bytes {get;set;} = []; 
     public MaturityRating maturity_ceiling {get;set;} = MaturityRating.General;
     public List<Guid> followed_users {get;set;} = new();
     public List<Guid> blocked_users {get;set;} = new();
