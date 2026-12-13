@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using SkiaSharp;
 using AlterForm.Shared.Domain.Enums;
 using AlterForm.Shared.AntiPatterns;
+using System.Security;
 
 namespace AlterForm.Shared.Domain;
 
@@ -48,7 +49,7 @@ public class ContentMeta
 
 public class Artwork : Content
 {
-    public Artwork() {}
+    public Artwork() {} 
     private Artwork(ContentDTO dto, ContentMeta meta) : base(dto, meta) => thumbnail = generate_thumbnail(meta.alter_stream);
 
     public static async Task<Artwork> CreateAsync(ContentDTO dto, ContentMeta meta) // Using this proxy constructor for async thumbnail generation
@@ -65,10 +66,10 @@ public class Artwork : Content
     {
         using var codec = SKCodec.Create(original) ?? throw new ArgumentException("Could not parse image codec");
         if((long)codec.Info.Width * codec.Info.Height > Globals.pixel_limit) throw new ArgumentException("Too Big");
-        if(codec.Info.Width <= 0 || codec.Info.Height <= 0) throw new ArgumentException("Invalid dimensions");
+        if(codec.Info.Width <= 0 || codec.Info.Height <= 0) throw new ArgumentException("Invalid dimensions"); // Trust, but verify.
         res_x = codec.Info.Width;
         res_y = codec.Info.Height;
-        var info = new SKImageInfo(res_x, res_y, SKColorType.Rgba8888, SKAlphaType.Premul, color_space);
+        var info = new SKImageInfo(res_x, res_y, SKColorType.Rgba8888, SKAlphaType.Premul, color_space); // this is the one artists like right?
         using var orig_bitmap = SKBitmap.Decode(codec, info);
         using var img = SKImage.FromBitmap(orig_bitmap);
 

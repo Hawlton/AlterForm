@@ -1,3 +1,7 @@
+:root{
+    --rz-primary: cornflowerblue !important;
+    --rz-secondary: #4e9950 !important;
+}
 @font-face {
     font-family: 'alterfont-large';
     src: url('/Fonts/Audiowide-Regular.ttf') format('truetype');
@@ -6,6 +10,10 @@
 
 h1, h2, h3, h4 {
     font-family: 'alterfont-large';
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
 }
 
 .af-button  {
@@ -88,6 +96,21 @@ h1:focus {
 .af-form-card {
     max-width: 450px;
     height: 185px;
+}
+
+.af-upload-block {
+    max-width: 900px;
+    margin-block: 5px;
+}
+
+.af-preview {
+    border: solid 2px grey;
+    border-radius: 10px;
+}
+
+.af-upload-btn{
+    width: 100%;
+    margin-top: 15px !important;
 }
 
 .row-container {

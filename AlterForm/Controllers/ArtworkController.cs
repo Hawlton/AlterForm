@@ -22,14 +22,18 @@ public class ArtworkController : Controller
     public ArtworkController(IDbContextFactory<AlterDB> _context, AlterConfig _config, UserManager<AlterUser> _user_mgr) => (context, config, user_mgr) = (_context, _config, _user_mgr);
 
     [Authorize]
-    [ValidateAntiForgeryToken]
     [HttpPost("upload")]
     public async Task<IActionResult> upload([FromForm] ContentDTO metadata, IFormFile artwork, IFormFile? thumbnail)
     {
+        Console.WriteLine($"Upload Recieved");
         bool file_written = false;
         Guid user_id = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("Could not parse user id guid"));
         var user = await user_mgr.FindByIdAsync(user_id.ToString());
-        if(user == null || user.mod_state == UserModeration.LoginDisabled) return BadRequest("User not found or banned");
+        if(user == null || user.mod_state == UserModeration.LoginDisabled) 
+        {
+            Console.WriteLine("problem with user state");
+            return BadRequest("User not found or banned");
+        }
         if(user.mod_state == UserModeration.UploadDisabled || user.mod_state == UserModeration.ReadOnly) return BadRequest($"Upload Restricted: {user.mod_state_reason}");
         string filename = $"{user.UserName}_{Guid.CreateVersion7()}.png";
         string filepath = Path.Combine(Globals.af_content, filename);

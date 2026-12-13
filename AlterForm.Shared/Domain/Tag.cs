@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
 using AlterForm.Shared.Domain.Enums;
-using Microsoft.Extensions.Diagnostics.Tracing;
 
 namespace AlterForm.Shared.Domain;
 
@@ -35,7 +33,7 @@ public sealed class ContentTag
 
 public sealed class TagImplication
 {
-    [Key] public int id {get;set;}
+     public int id {get;set;}
     public int parent_id {get;set;}
     public int child_id {get;set;}
     public DateTimeOffset created_at {get; private set;} = DateTimeOffset.UtcNow;
