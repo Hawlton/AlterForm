@@ -15,7 +15,7 @@ public sealed class AlterConfig
     {
         Console.WriteLine("[//AlterForm//] Getting AF Site Settings...");
         using var context = await db.CreateDbContextAsync();
-        var existing = await context.settings.OrderByDescending(e => e.updated_at).LastOrDefaultAsync();
+        var existing = await context.settings.OrderByDescending(e => e.updated_at).FirstOrDefaultAsync();
         if(existing != null)
         {
             Console.WriteLine($"[//AlterForm//] Config Found. Last Updated by: {existing.updated_by} at {existing.updated_at}");

@@ -16,8 +16,8 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 
 builder.Services.AddSingleton<AlterConfig>();
-
 builder.Services.AddAntiforgery();
+builder.Services.AddRateLimiter();
 
 builder.Services.AddRadzenComponents();
 builder.Services.AddDbContextFactory<AlterDB>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("AlterString")).UseSnakeCaseNamingConvention());
@@ -41,7 +41,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/login";
     options.AccessDeniedPath = "/login";
     options.Cookie.HttpOnly = true;
-    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SameSite = SameSiteMode.Strict; //might need to chagne later
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.SlidingExpiration = true;
 

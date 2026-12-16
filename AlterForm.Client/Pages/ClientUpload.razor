@@ -175,7 +175,6 @@
         if (!response.IsSuccessStatusCode)
         {
             Console.WriteLine($"Status Code: {response.StatusCode}");
-            Console.WriteLine($"Error: {response.RequestMessage.Content}");
         }
         if(response.IsSuccessStatusCode) nav.NavigateTo("/");
         uploading = false;
@@ -189,7 +188,7 @@
 
     void add_tag()
     {
-        string normie = AlterNormal.normie_tag(tag_entry);
+        string? normie = AlterNormal.normie_tag(tag_entry);
         if(string.IsNullOrWhiteSpace(normie) || dto.tag_list.Contains(normie)) return;
         dto.tag_list.Add(normie); // Perform server side check as well. This is just for UX
         tag_entry = null;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -7,7 +8,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AlterForm.Migrations;
 
 /// <inheritdoc />
-public partial class _20261125035459_InitIdentity : Migration
+public partial class _20261216033140_full_init : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -33,10 +34,15 @@ public partial class _20261125035459_InitIdentity : Migration
                 id = table.Column<Guid>(type: "uuid", nullable: false),
                 display_name = table.Column<string>(type: "text", nullable: true),
                 current_species = table.Column<string>(type: "text", nullable: true),
-                bio = table.Column<string>(type: "text", nullable: true),
+                bio = table.Column<string>(type: "text", nullable: false),
                 avatar_bytes = table.Column<byte[]>(type: "bytea", nullable: false),
                 banner_bytes = table.Column<byte[]>(type: "bytea", nullable: false),
                 maturity_ceiling = table.Column<int>(type: "integer", nullable: false),
+                followed_users = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                blocked_users = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
+                moderation_notes = table.Column<List<string>>(type: "text[]", nullable: false),
+                mod_state = table.Column<int>(type: "integer", nullable: false),
+                mod_state_reason = table.Column<string>(type: "text", nullable: false),
                 user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                 normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                 email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -55,6 +61,94 @@ public partial class _20261125035459_InitIdentity : Migration
             constraints: table =>
             {
                 table.PrimaryKey("pk_asp_net_users", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "content",
+            columns: table => new
+            {
+                id = table.Column<Guid>(type: "uuid", nullable: false),
+                title = table.Column<string>(type: "text", nullable: true),
+                description = table.Column<string>(type: "text", nullable: true),
+                content_type = table.Column<string>(type: "text", nullable: false),
+                file_path = table.Column<string>(type: "text", nullable: true),
+                size = table.Column<long>(type: "bigint", nullable: false),
+                kind = table.Column<int>(type: "integer", nullable: false),
+                rating = table.Column<int>(type: "integer", nullable: false),
+                visibility = table.Column<int>(type: "integer", nullable: false),
+                mod_state = table.Column<int>(type: "integer", nullable: false),
+                enable_comments = table.Column<bool>(type: "boolean", nullable: false),
+                discriminator = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
+                res_x = table.Column<int>(type: "integer", nullable: true),
+                res_y = table.Column<int>(type: "integer", nullable: true),
+                thumbnail = table.Column<byte[]>(type: "bytea", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_content", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "data_protection_keys",
+            columns: table => new
+            {
+                id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                friendly_name = table.Column<string>(type: "text", nullable: true),
+                xml = table.Column<string>(type: "text", nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_data_protection_keys", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "settings",
+            columns: table => new
+            {
+                id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                size_limit = table.Column<long>(type: "bigint", nullable: false),
+                pixel_limit = table.Column<long>(type: "bigint", nullable: false),
+                tag_limit = table.Column<int>(type: "integer", nullable: false),
+                post_rate_limit = table.Column<int>(type: "integer", nullable: false),
+                comment_rate_limit = table.Column<int>(type: "integer", nullable: false),
+                message_rate_limit = table.Column<int>(type: "integer", nullable: false),
+                comment_limit = table.Column<int>(type: "integer", nullable: false),
+                theme = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                updated_by = table.Column<string>(type: "text", nullable: false),
+                update_reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_settings", x => x.id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "tags",
+            columns: table => new
+            {
+                id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                name = table.Column<string>(type: "text", nullable: false),
+                display_name = table.Column<string>(type: "text", nullable: false),
+                kind = table.Column<int>(type: "integer", nullable: false),
+                description = table.Column<string>(type: "text", nullable: true),
+                use_count = table.Column<int>(type: "integer", nullable: false),
+                is_locked = table.Column<bool>(type: "boolean", nullable: false),
+                canonical_id = table.Column<int>(type: "integer", nullable: true),
+                created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_tags", x => x.id);
+                table.ForeignKey(
+                    name: "fk_tags_tags_canonical_id",
+                    column: x => x.canonical_id,
+                    principalTable: "tags",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Restrict);
             });
 
         migrationBuilder.CreateTable(
@@ -163,6 +257,59 @@ public partial class _20261125035459_InitIdentity : Migration
                     onDelete: ReferentialAction.Cascade);
             });
 
+        migrationBuilder.CreateTable(
+            name: "content_tag",
+            columns: table => new
+            {
+                content_id = table.Column<Guid>(type: "uuid", nullable: false),
+                tag_id = table.Column<int>(type: "integer", nullable: false),
+                source = table.Column<int>(type: "integer", nullable: false),
+                added_by_user_id = table.Column<Guid>(type: "uuid", nullable: true),
+                added_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_content_tag", x => new { x.content_id, x.tag_id });
+                table.ForeignKey(
+                    name: "fk_content_tag_content_content_id",
+                    column: x => x.content_id,
+                    principalTable: "content",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "fk_content_tag_tags_tag_id",
+                    column: x => x.tag_id,
+                    principalTable: "tags",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "tag_implication",
+            columns: table => new
+            {
+                antecedent_id = table.Column<int>(type: "integer", nullable: false),
+                consequent_id = table.Column<int>(type: "integer", nullable: false),
+                created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("pk_tag_implication", x => new { x.antecedent_id, x.consequent_id });
+                table.CheckConstraint("ck_tag_implication_no_self", "antecedent_id <> consequent_id");
+                table.ForeignKey(
+                    name: "fk_tag_implication_tags_antecedent_id",
+                    column: x => x.antecedent_id,
+                    principalTable: "tags",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "fk_tag_implication_tags_consequent_id",
+                    column: x => x.consequent_id,
+                    principalTable: "tags",
+                    principalColumn: "id",
+                    onDelete: ReferentialAction.Cascade);
+            });
+
         migrationBuilder.CreateIndex(
             name: "ix_asp_net_role_claims_role_id",
             table: "AspNetRoleClaims",
@@ -199,6 +346,27 @@ public partial class _20261125035459_InitIdentity : Migration
             table: "AspNetUsers",
             column: "normalized_user_name",
             unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "ix_content_tag_tag_id",
+            table: "content_tag",
+            column: "tag_id");
+
+        migrationBuilder.CreateIndex(
+            name: "ix_tag_implication_consequent_id",
+            table: "tag_implication",
+            column: "consequent_id");
+
+        migrationBuilder.CreateIndex(
+            name: "ix_tags_canonical_id",
+            table: "tags",
+            column: "canonical_id");
+
+        migrationBuilder.CreateIndex(
+            name: "ix_tags_name",
+            table: "tags",
+            column: "name",
+            unique: true);
     }
 
     /// <inheritdoc />
@@ -220,9 +388,27 @@ public partial class _20261125035459_InitIdentity : Migration
             name: "AspNetUserTokens");
 
         migrationBuilder.DropTable(
+            name: "content_tag");
+
+        migrationBuilder.DropTable(
+            name: "data_protection_keys");
+
+        migrationBuilder.DropTable(
+            name: "settings");
+
+        migrationBuilder.DropTable(
+            name: "tag_implication");
+
+        migrationBuilder.DropTable(
             name: "AspNetRoles");
 
         migrationBuilder.DropTable(
             name: "AspNetUsers");
+
+        migrationBuilder.DropTable(
+            name: "content");
+
+        migrationBuilder.DropTable(
+            name: "tags");
     }
 }

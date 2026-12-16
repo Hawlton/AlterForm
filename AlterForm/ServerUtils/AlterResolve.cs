@@ -24,17 +24,17 @@ public class AlterResolve
     public async Task<List<Tag>> resolve_async()
     {
         var result = new List<Tag>();
-        var found = await db.tags.Where(t => clean_tags.Contains(t.slug) && t.is_locked == false).Include(t => t.aliases).AsNoTracking().ToListAsync();
+        var found = await db.tags.Where(t => clean_tags.Contains(t.name) && t.is_locked == false).Include(t => t.aliases).AsNoTracking().ToListAsync();
         result.AddRange(found);
         if(user.mod_state != UserModeration.TagCreationDisabled || user.mod_state != UserModeration.ReadOnly)
         {
             List<Tag> new_tags = new();
-            foreach(var tag in clean_tags.Where(c => !found.Any(t => t.slug == c)))
+            foreach(var tag in clean_tags.Where(c => !found.Any(t => t.name == c)))
             {
-                Tag new_tag = new() {slug = tag, display_name = tag.Replace('_', ' ')};
+                Tag new_tag = new() {name = tag, display_name = tag.Replace('_', ' ')};
                 result.Add(new_tag);
                 new_tags.Add(new_tag);
-                Console.WriteLine($"Adding new tag: {new_tag.slug} | from user: {user.UserName}");
+                Console.WriteLine($"Adding new tag: {new_tag.name} | from user: {user.UserName}");
             }
             db.tags.AddRange(new_tags);
             await db.SaveChangesAsync();

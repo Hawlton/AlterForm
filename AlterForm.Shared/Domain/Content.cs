@@ -27,7 +27,7 @@ public class Content
     public MaturityRating rating {get;set;} = MaturityRating.General;
     public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     public ContentModeration mod_state {get;set;} = ContentModeration.Ok;
-    public List<Tag> tags {get;set;} = new();
+    public IEnumerable<ContentTag> tags {get;} = new List<ContentTag>();
     public bool enable_comments {get;set;} = true;
 
 }

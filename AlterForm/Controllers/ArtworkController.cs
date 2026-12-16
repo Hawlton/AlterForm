@@ -44,17 +44,17 @@ public class ArtworkController : Controller
             List<Tag> resolved_tags = await tag_resolver.resolve_async();
 
 
-            using var img_stream = new MemoryStream();
+            using var img_stream = new MemoryStream(); // image
             await artwork.CopyToAsync(img_stream);
             var alter_img = await AlterEncode.alter_stream(img_stream);
             await System.IO.File.WriteAllBytesAsync(filepath, alter_img);
             file_written = true;
 
-            using var thumb_stream = new MemoryStream();
+            using var thumb_stream = new MemoryStream(); // thumbnail
             if(thumbnail == null) await artwork.CopyToAsync(thumb_stream);
             else await thumbnail.CopyToAsync(thumb_stream);
 
-            var meta = new ContentMeta(thumb_stream, resolved_tags, user_id, filepath);
+            var meta = new ContentMeta(thumb_stream, resolved_tags, user_id, filepath); // metadata
             var new_art = await Artwork.CreateAsync(metadata, meta);
             var art_context = await context.CreateDbContextAsync();
             art_context.artwork.Add(new_art);

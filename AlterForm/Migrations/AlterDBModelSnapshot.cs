@@ -17,13 +17,13 @@ partial class AlterDBModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206060125_AddArtwork";
+    public override string LastMigrationId => "20261216033140_full_init";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -160,12 +160,18 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
-        modelBuilder.Entity("AlterForm.Shared.Domain.Artwork", b =>
+        modelBuilder.Entity("AlterForm.Shared.Domain.Content", b =>
             {
                 b.Property<Guid>("id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid")
                     .HasColumnName("id");
+
+                b.Property<string>("Discriminator")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)")
+                    .HasColumnName("discriminator");
 
                 b.Property<string>("content_type")
                     .IsRequired()
@@ -196,21 +202,9 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("rating");
 
-                b.Property<int>("res_x")
-                    .HasColumnType("integer")
-                    .HasColumnName("res_x");
-
-                b.Property<int>("res_y")
-                    .HasColumnType("integer")
-                    .HasColumnName("res_y");
-
                 b.Property<long>("size")
                     .HasColumnType("bigint")
                     .HasColumnName("size");
-
-                b.Property<byte[]>("thumbnail")
-                    .HasColumnType("bytea")
-                    .HasColumnName("thumbnail");
 
                 b.Property<string>("title")
                     .HasColumnType("text")
@@ -221,9 +215,44 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasColumnName("visibility");
 
                 b.HasKey("id")
-                    .HasName("pk_artwork");
+                    .HasName("pk_content");
 
-                b.ToTable("artwork");
+                b.ToTable("content");
+
+                b.HasDiscriminator<string>("Discriminator").HasValue("Content");
+
+                b.UseTphMappingStrategy();
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.ContentTag", b =>
+            {
+                b.Property<Guid>("content_id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("content_id");
+
+                b.Property<int>("tag_id")
+                    .HasColumnType("integer")
+                    .HasColumnName("tag_id");
+
+                b.Property<DateTimeOffset>("AddedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("added_at");
+
+                b.Property<Guid?>("AddedByUserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("added_by_user_id");
+
+                b.Property<int>("source")
+                    .HasColumnType("integer")
+                    .HasColumnName("source");
+
+                b.HasKey("content_id", "tag_id")
+                    .HasName("pk_content_tag");
+
+                b.HasIndex("tag_id")
+                    .HasDatabaseName("ix_content_tag_tag_id");
+
+                b.ToTable("content_tag");
             });
 
         modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
@@ -234,14 +263,6 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasColumnName("id");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<Guid?>("Artworkid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("artworkid");
-
-                b.Property<int?>("Tagid")
-                    .HasColumnType("integer")
-                    .HasColumnName("tagid");
 
                 b.Property<int?>("canonical_id")
                     .HasColumnType("integer")
@@ -268,10 +289,10 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasColumnName("kind");
 
-                b.Property<string>("slug")
+                b.Property<string>("name")
                     .IsRequired()
                     .HasColumnType("text")
-                    .HasColumnName("slug");
+                    .HasColumnName("name");
 
                 b.Property<int>("use_count")
                     .HasColumnType("integer")
@@ -280,54 +301,40 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                 b.HasKey("id")
                     .HasName("pk_tags");
 
-                b.HasIndex("Artworkid")
-                    .HasDatabaseName("ix_tags_artworkid");
+                b.HasIndex("canonical_id")
+                    .HasDatabaseName("ix_tags_canonical_id");
 
-                b.HasIndex("Tagid")
-                    .HasDatabaseName("ix_tags_tagid");
+                b.HasIndex("name")
+                    .IsUnique()
+                    .HasDatabaseName("ix_tags_name");
 
                 b.ToTable("tags");
             });
 
         modelBuilder.Entity("AlterForm.Shared.Domain.TagImplication", b =>
             {
-                var id = b.Property<int>("id")
-                    .ValueGeneratedOnAdd()
+                b.Property<int>("antecedent_id")
                     .HasColumnType("integer")
-                    .HasColumnName("id");
+                    .HasColumnName("antecedent_id");
 
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
-
-                b.Property<int?>("Tagid")
+                b.Property<int>("consequent_id")
                     .HasColumnType("integer")
-                    .HasColumnName("tagid");
-
-                b.Property<int?>("Tagid1")
-                    .HasColumnType("integer")
-                    .HasColumnName("tagid1");
-
-                b.Property<int>("child_id")
-                    .HasColumnType("integer")
-                    .HasColumnName("child_id");
+                    .HasColumnName("consequent_id");
 
                 b.Property<DateTimeOffset>("created_at")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("created_at");
 
-                b.Property<int>("parent_id")
-                    .HasColumnType("integer")
-                    .HasColumnName("parent_id");
-
-                b.HasKey("id")
+                b.HasKey("antecedent_id", "consequent_id")
                     .HasName("pk_tag_implication");
 
-                b.HasIndex("Tagid")
-                    .HasDatabaseName("ix_tag_implication_tagid");
+                b.HasIndex("consequent_id")
+                    .HasDatabaseName("ix_tag_implication_consequent_id");
 
-                b.HasIndex("Tagid1")
-                    .HasDatabaseName("ix_tag_implication_tagid1");
-
-                b.ToTable("tag_implication");
+                b.ToTable("tag_implication", t =>
+                    {
+                        t.HasCheckConstraint("ck_tag_implication_no_self", "antecedent_id <> consequent_id");
+                    });
             });
 
         modelBuilder.Entity("AlterSetting", b =>
@@ -579,30 +586,76 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("AlterForm.Shared.Domain.Artwork", b =>
+            {
+                b.HasBaseType("AlterForm.Shared.Domain.Content");
+
+                b.Property<int>("res_x")
+                    .HasColumnType("integer")
+                    .HasColumnName("res_x");
+
+                b.Property<int>("res_y")
+                    .HasColumnType("integer")
+                    .HasColumnName("res_y");
+
+                b.Property<byte[]>("thumbnail")
+                    .HasColumnType("bytea")
+                    .HasColumnName("thumbnail");
+
+                b.HasDiscriminator().HasValue("Artwork");
+            });
+
+        modelBuilder.Entity("AlterForm.Shared.Domain.ContentTag", b =>
+            {
+                b.HasOne("AlterForm.Shared.Domain.Content", "content")
+                    .WithMany("tags")
+                    .HasForeignKey("content_id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_content_tag_content_content_id");
+
+                b.HasOne("AlterForm.Shared.Domain.Tag", "tag")
+                    .WithMany()
+                    .HasForeignKey("tag_id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_content_tag_tags_tag_id");
+
+                b.Navigation("content");
+
+                b.Navigation("tag");
+            });
+
         modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
             {
-                b.HasOne("AlterForm.Shared.Domain.Artwork", null)
-                    .WithMany("tags")
-                    .HasForeignKey("Artworkid")
-                    .HasConstraintName("fk_tags_artwork_artworkid");
-
-                b.HasOne("AlterForm.Shared.Domain.Tag", null)
+                b.HasOne("AlterForm.Shared.Domain.Tag", "canonincal")
                     .WithMany("aliases")
-                    .HasForeignKey("Tagid")
-                    .HasConstraintName("fk_tags_tags_tagid");
+                    .HasForeignKey("canonical_id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_tags_tags_canonical_id");
+
+                b.Navigation("canonincal");
             });
 
         modelBuilder.Entity("AlterForm.Shared.Domain.TagImplication", b =>
             {
-                b.HasOne("AlterForm.Shared.Domain.Tag", null)
-                    .WithMany("implied_by")
-                    .HasForeignKey("Tagid")
-                    .HasConstraintName("fk_tag_implication_tags_tagid");
-
-                b.HasOne("AlterForm.Shared.Domain.Tag", null)
+                b.HasOne("AlterForm.Shared.Domain.Tag", "antecedent")
                     .WithMany("implies")
-                    .HasForeignKey("Tagid1")
-                    .HasConstraintName("fk_tag_implication_tags_tagid1");
+                    .HasForeignKey("antecedent_id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_tag_implication_tags_antecedent_id");
+
+                b.HasOne("AlterForm.Shared.Domain.Tag", "consequent")
+                    .WithMany("implied_by")
+                    .HasForeignKey("consequent_id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_tag_implication_tags_consequent_id");
+
+                b.Navigation("antecedent");
+
+                b.Navigation("consequent");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -662,7 +715,7 @@ partial class AlterDBModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
             });
 
-        modelBuilder.Entity("AlterForm.Shared.Domain.Artwork", b =>
+        modelBuilder.Entity("AlterForm.Shared.Domain.Content", b =>
             {
                 b.Navigation("tags");
             });

@@ -1,7 +1,7 @@
 # AlterForm 
 ## Self-hostable furry art gallery web app
 
-Tired of every new furry site having shitty moderation? Me too. So here's my solution. I'm building this FOSS web app that is designed to be super easy to deploy, containerized and all that fun stuff. I'm not quite there yet. I host a flagship instance that will pretty much have the same rules as FA. Federation is down the line. Think Jellyfin, but for FA.
+Tired of every new furry site having shitty moderation? Me too. So here's my solution. I'm building this FOSS web app that is designed to be super easy to deploy, containerized and all that fun stuff. I'm not quite there yet. I host a flagship instance that will pretty much have the same rules as FA. Federation is down the line. Think Jellyfin, complete with an e621 compatible endpoint and tagging system. 
 
 ## Censorship and Privacy
 

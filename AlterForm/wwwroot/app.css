@@ -8,6 +8,11 @@
     font-style: normal;
 }
 
+@font-face {
+    font-family: 'tf-font';
+    src: url('/Fonts/SpecialElite-Regular.ttf');
+}
+
 h1, h2, h3, h4 {
     font-family: 'alterfont-large';
 }
