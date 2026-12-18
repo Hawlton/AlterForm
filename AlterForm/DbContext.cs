@@ -9,11 +9,11 @@ namespace AlterForm;
 public class AlterDB : IdentityDbContext<AlterUser, IdentityRole<Guid>, Guid>, IDataProtectionKeyContext
 {
     public AlterDB(DbContextOptions<AlterDB> options) : base(options) {}
-
     public DbSet<DataProtectionKey> DataProtectionKeys {get;set;} = null!;
     public DbSet<AlterSetting> settings {get;set;} 
     public DbSet<Tag> tags {get;set;}
     public DbSet<Artwork> artwork {get;set;}
+    public DbSet<TagImplication> tag_implications {get;set;}
 
     protected override void OnModelCreating(ModelBuilder b)
 {
@@ -22,7 +22,7 @@ public class AlterDB : IdentityDbContext<AlterUser, IdentityRole<Guid>, Guid>, I
     b.Entity<Tag>(t =>
     {
         t.HasIndex(x => x.name).IsUnique();
-        t.HasOne(x => x.canonincal).WithMany(x => x.aliases)
+        t.HasOne(x => x.canonical).WithMany(x => x.aliases)
          .HasForeignKey(x => x.canonical_id).OnDelete(DeleteBehavior.Restrict);
     });
 

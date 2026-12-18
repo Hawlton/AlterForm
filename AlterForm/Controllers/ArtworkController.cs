@@ -40,8 +40,8 @@ public class ArtworkController : Controller
         try
         {
             var resolve_context = await context.CreateDbContextAsync();
-            var tag_resolver = new AlterResolve(metadata.tag_list, resolve_context, user);
-            List<Tag> resolved_tags = await tag_resolver.resolve_async();
+            var tag_resolver = new TagResolver(resolve_context);
+            List<ContentTag> resolved_tags = await tag_resolver.resolve_async(metadata.tag_list, user, config.current_config.tag_limit);
 
 
             using var img_stream = new MemoryStream(); // image

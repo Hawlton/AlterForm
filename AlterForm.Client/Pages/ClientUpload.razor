@@ -170,6 +170,7 @@
         post.Add(metadata, "metadata");
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/artwork/upload") {Content = post}; // Won't stop getting 400 responses help
         if(af_state.GetAntiforgeryToken() is {} token) request.Headers.Add("RequestVerificationToken", token.Value);
+        else throw new InvalidOperationException("Could not get anti-forgery token");
         var response = await http.SendAsync(request);
         if (!response.IsSuccessStatusCode)
         {

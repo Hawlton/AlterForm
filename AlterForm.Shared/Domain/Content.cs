@@ -27,14 +27,14 @@ public class Content
     public MaturityRating rating {get;set;} = MaturityRating.General;
     public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     public ContentModeration mod_state {get;set;} = ContentModeration.Ok;
-    public IEnumerable<ContentTag> tags {get;} = new List<ContentTag>();
+    public ICollection<ContentTag> tags {get;} = new List<ContentTag>();
     public bool enable_comments {get;set;} = true;
 
 }
 
 public class ContentMeta
 {
-    public ContentMeta(MemoryStream ms, List<Tag> tags, Guid author, string path)
+    public ContentMeta(MemoryStream ms, List<ContentTag> tags, Guid author, string path)
     {
         alter_stream = ms.Length < Globals.size_limit ? ms : throw new ArgumentException("Too Big");
         resolved_tags = tags;
@@ -42,7 +42,7 @@ public class ContentMeta
         file_path = path;
     }
     public MemoryStream alter_stream {get;set;}
-    public List<Tag> resolved_tags {get;set;}
+    public List<ContentTag> resolved_tags {get;set;}
     public Guid verified_author {get;set;}
     public string file_path {get;set;}
 }

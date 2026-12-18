@@ -12,7 +12,7 @@ public sealed class Tag
     public int use_count {get;set;}
     public bool is_locked {get;set;} = false;
     public int? canonical_id {get;set;}
-    public Tag? canonincal {get;set;}
+    public Tag? canonical {get;set;}
     public ICollection<Tag> aliases {get;set;} = new List<Tag>();
     public ICollection<TagImplication> implies {get;} = new List<TagImplication>();
     public ICollection<TagImplication> implied_by {get;} = new List<TagImplication>();
@@ -29,8 +29,8 @@ public sealed class ContentTag
     public int tag_id{ get; set; }
     public Tag tag { get; set; } = null!;
     public TagSource source { get; set; } = TagSource.Author;
-    public Guid? AddedByUserId { get; set; }
-    public DateTimeOffset AddedAt { get; private set; } = DateTimeOffset.UtcNow;
+    public Guid? added_by { get; set; }
+    public DateTimeOffset added_at { get; private set; } = DateTimeOffset.UtcNow;
 }
 
 public sealed class TagImplication
