@@ -25,8 +25,8 @@ I tried "vibe-coding" with a previous version I prototyped and it didn't really 
  6. AspNetCore.Identity
 
 # Where I'm at
-Integrating Entity Framework and rebuilding the data model from scratch. Table-per-heirarchy, DataAnnotationsValidator, 
-ApiController, HttpClient, and a user class that inherits from IdentityUser. DbContext, initial migrations, all the good stuff basically.
+Still trying to manually recreate some of the witchcraft that Claude was able to pull off in the first draft of this project. Specifically the comprehensive tagging system with efficient queries.
+And the collapsable sidebar that renders in client-side WASM without a clunky redraw.
 
 
 # Deploying AlterForm
