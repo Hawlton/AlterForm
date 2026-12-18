@@ -1,5 +1,3 @@
-@using SkiaSharp
-@using AlterForm.Shared
 @rendermode InteractiveWebAssembly
 @page "/tf_label"
 
@@ -10,16 +8,13 @@
     .af-form-card {
         height: auto;
     }
-    h4, h5 {
-        font-family: 'tf-font';
-    }
     .label-stack{
         display: flex;
         flex-direction: column;
         align-items: center; 
     }
     .label-bg{
-        max-width: 250px;
+        max-width: 200px;
         margin: 30px;
         background-image: linear-gradient(113deg, rgb(38, 69, 38), transparent);
     }
@@ -32,13 +27,19 @@
         
     }
     .variable-box {
-        border: solid 1px rgb(119, 75, 75);
-        padding: 4px;
-        background-color: darkslategray;
-        border-radius: 10px;
+        border-bottom: solid 1px white;
+        font-family: 'tf-font';
+    }
+    .symbol-box {
+        border-top: solid 1px lightgrey;
+        padding: 10px;
+        margin: 10px;
+        border-top-left-radius: 20px;
+        border-bottom: solid 1px lightgrey;
+        border-bottom-right-radius: 20px;
     }
 </style>
-<h3>//TF Label Generator</h3>
+<h3>//TF Serum Label Generator</h3>
 <div>
     <RadzenCard class="af-form-card alt-label" >
         <div class="row-container">
@@ -46,8 +47,13 @@
             <InputText id="species" @bind-Value="tf_label.species" class="rz-textbox"></InputText>
         </div>
         <div class="row-container">
-            <label for="lasts_for">Lasts Until</label>
-            <InputDate id="lasts_for" @bind-value="tf_label.lasts_for" class="rz-textbox"></InputDate>
+            <label for="last_for">Last For</label>
+            <InputSelect id="last_for" @bind-Value="tf_label.last_for" class="rz-textbox">
+                @foreach(var term in Enum.GetNames<LastFor>())
+                {
+                    <option value="@term">@term</option>
+                }
+            </InputSelect>
         </div>
         <div class="row-container">
             <label for="strength">Strength</label>
@@ -58,9 +64,9 @@
             <InputFile OnChange="image_selected"></InputFile>
         </div>
     </RadzenCard>
-    <RadzenCard class="label-bg">
+    <RadzenCard  class="label-bg">
         <div class="label-stack">
-            <h3>//AlterSerum</h3>
+            <h4 style="font-family: 'tf-font';">//AlterSerum</h4>
             <div class="label-row">
                 <h5>Species:</h5>
                 <span class="variable-box">@tf_label.species</span>
@@ -70,11 +76,11 @@
                 <span class="variable-box">@tf_label.strength</span>
             </div>
             <div class="label-row">
-                <h5>Wears off:</h5>
-                <span class="variable-box">@tf_label.lasts_for.ToString("d")</span>
+                <h5>Lasts:</h5>
+                <span class="variable-box">@Enum.GetName(tf_label.last_for)</span>
             </div>
                 <div>
-                    <img src="@base64_image" />
+                    <img src="@base64_image" class="symbol-box" />
                 </div>
         </div>
     </RadzenCard>
@@ -102,8 +108,17 @@
     {
         public string? species {get;set;} = "donkey";
         public string? name {get;set;} 
-        public DateTime lasts_for {get;set;} = DateTime.MaxValue;
+        public LastFor last_for {get;set;} = LastFor.permanent;
         public int strength {get;set;} = 100;
+    }
+
+    public enum LastFor
+    {
+        day = 0,
+        week = 1,
+        month = 2,
+        year = 3,
+        permanent = 4
     }
 
     
