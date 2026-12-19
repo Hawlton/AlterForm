@@ -8,7 +8,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AlterForm.Migrations;
 
 /// <inheritdoc />
-public partial class _20261216033140_full_init : Migration
+public partial class _20261218224028_init : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -68,16 +68,20 @@ public partial class _20261216033140_full_init : Migration
             columns: table => new
             {
                 id = table.Column<Guid>(type: "uuid", nullable: false),
+                author_id = table.Column<Guid>(type: "uuid", nullable: false),
                 title = table.Column<string>(type: "text", nullable: true),
                 description = table.Column<string>(type: "text", nullable: true),
                 content_type = table.Column<string>(type: "text", nullable: false),
                 file_path = table.Column<string>(type: "text", nullable: true),
                 size = table.Column<long>(type: "bigint", nullable: false),
+                like_count = table.Column<int>(type: "integer", nullable: false),
                 kind = table.Column<int>(type: "integer", nullable: false),
                 rating = table.Column<int>(type: "integer", nullable: false),
                 visibility = table.Column<int>(type: "integer", nullable: false),
                 mod_state = table.Column<int>(type: "integer", nullable: false),
                 enable_comments = table.Column<bool>(type: "boolean", nullable: false),
+                uploaded_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                last_edit_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 discriminator = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
                 res_x = table.Column<int>(type: "integer", nullable: true),
                 res_y = table.Column<int>(type: "integer", nullable: true),
@@ -264,7 +268,7 @@ public partial class _20261216033140_full_init : Migration
                 content_id = table.Column<Guid>(type: "uuid", nullable: false),
                 tag_id = table.Column<int>(type: "integer", nullable: false),
                 source = table.Column<int>(type: "integer", nullable: false),
-                added_by_user_id = table.Column<Guid>(type: "uuid", nullable: true),
+                added_by = table.Column<Guid>(type: "uuid", nullable: true),
                 added_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
@@ -285,7 +289,7 @@ public partial class _20261216033140_full_init : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "tag_implication",
+            name: "tag_implications",
             columns: table => new
             {
                 antecedent_id = table.Column<int>(type: "integer", nullable: false),
@@ -294,16 +298,16 @@ public partial class _20261216033140_full_init : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("pk_tag_implication", x => new { x.antecedent_id, x.consequent_id });
+                table.PrimaryKey("pk_tag_implications", x => new { x.antecedent_id, x.consequent_id });
                 table.CheckConstraint("ck_tag_implication_no_self", "antecedent_id <> consequent_id");
                 table.ForeignKey(
-                    name: "fk_tag_implication_tags_antecedent_id",
+                    name: "fk_tag_implications_tags_antecedent_id",
                     column: x => x.antecedent_id,
                     principalTable: "tags",
                     principalColumn: "id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
-                    name: "fk_tag_implication_tags_consequent_id",
+                    name: "fk_tag_implications_tags_consequent_id",
                     column: x => x.consequent_id,
                     principalTable: "tags",
                     principalColumn: "id",
@@ -353,8 +357,8 @@ public partial class _20261216033140_full_init : Migration
             column: "tag_id");
 
         migrationBuilder.CreateIndex(
-            name: "ix_tag_implication_consequent_id",
-            table: "tag_implication",
+            name: "ix_tag_implications_consequent_id",
+            table: "tag_implications",
             column: "consequent_id");
 
         migrationBuilder.CreateIndex(
@@ -397,7 +401,7 @@ public partial class _20261216033140_full_init : Migration
             name: "settings");
 
         migrationBuilder.DropTable(
-            name: "tag_implication");
+            name: "tag_implications");
 
         migrationBuilder.DropTable(
             name: "AspNetRoles");

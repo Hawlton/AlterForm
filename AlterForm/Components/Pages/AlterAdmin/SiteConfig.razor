@@ -1,0 +1,32 @@
+@page "/alteradmin/config"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Administrator")]
+@inject AlterConfig af_config
+
+<PageTitle>//Alter Admin</PageTitle>
+<h3>//Alter Config</h3>
+
+<RadzenCard>
+    <EditForm Model="new_config" OnValidSubmit="update_site">
+        <DataAnnotationsValidator />
+        <div class="row-container">
+        </div>
+        <ValidationSummary />
+    </EditForm>
+
+</RadzenCard>
+
+@code {
+    public AlterSetting new_config {get;set;} = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        new_config = af_config.current_config;
+    }
+
+    async Task update_site()
+    {
+
+    }
+}

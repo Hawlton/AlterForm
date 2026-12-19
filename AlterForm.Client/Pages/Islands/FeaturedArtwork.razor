@@ -1,0 +1,25 @@
+@using AlterForm.Shared.Domain
+@rendermode InteractiveWebAssembly
+
+<RadzenCard>
+    <h4>//Featured</h4>
+    <RadzenCarousel @ref="carousel" Auto="true" Interval="3000" AnimationDuration="2000" Style="width: 280px; height: 180px">
+        <Items>
+            @foreach(var art in featured)
+            {
+                <RadzenCarouselItem>
+                    <img src="@($"data:image/png;base64,{Convert.ToBase64String(art.thumbnail)}")" class="symbol-box" />
+                    <h5>@art.title</h5>
+                </RadzenCarouselItem>
+            }
+        </Items>
+    </RadzenCarousel>
+
+</RadzenCard>
+
+@code {
+    [Parameter] public List<Artwork> featured {get;set;} = new();
+    RadzenCarousel? carousel;
+    
+
+}

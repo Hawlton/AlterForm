@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AlterForm.Migrations;
 
 [DbContext(typeof(AlterDB))]
-[Migration("20261216033140_full_init")]
-partial class _20261216033140_full_init
+[Migration("20261218224028_init")]
+partial class _20261218224028_init
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -171,6 +171,10 @@ partial class _20261216033140_full_init
                     .HasColumnType("character varying(8)")
                     .HasColumnName("discriminator");
 
+                b.Property<Guid>("author_id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
                 b.Property<string>("content_type")
                     .IsRequired()
                     .HasColumnType("text")
@@ -192,6 +196,14 @@ partial class _20261216033140_full_init
                     .HasColumnType("integer")
                     .HasColumnName("kind");
 
+                b.Property<DateTimeOffset>("last_edit_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("last_edit_at");
+
+                b.Property<int>("like_count")
+                    .HasColumnType("integer")
+                    .HasColumnName("like_count");
+
                 b.Property<int>("mod_state")
                     .HasColumnType("integer")
                     .HasColumnName("mod_state");
@@ -207,6 +219,10 @@ partial class _20261216033140_full_init
                 b.Property<string>("title")
                     .HasColumnType("text")
                     .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("uploaded_at")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("uploaded_at");
 
                 b.Property<int>("visibility")
                     .HasColumnType("integer")
@@ -232,13 +248,13 @@ partial class _20261216033140_full_init
                     .HasColumnType("integer")
                     .HasColumnName("tag_id");
 
-                b.Property<DateTimeOffset>("AddedAt")
+                b.Property<DateTimeOffset>("added_at")
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("added_at");
 
-                b.Property<Guid?>("AddedByUserId")
+                b.Property<Guid?>("added_by")
                     .HasColumnType("uuid")
-                    .HasColumnName("added_by_user_id");
+                    .HasColumnName("added_by");
 
                 b.Property<int>("source")
                     .HasColumnType("integer")
@@ -324,12 +340,12 @@ partial class _20261216033140_full_init
                     .HasColumnName("created_at");
 
                 b.HasKey("antecedent_id", "consequent_id")
-                    .HasName("pk_tag_implication");
+                    .HasName("pk_tag_implications");
 
                 b.HasIndex("consequent_id")
-                    .HasDatabaseName("ix_tag_implication_consequent_id");
+                    .HasDatabaseName("ix_tag_implications_consequent_id");
 
-                b.ToTable("tag_implication", t =>
+                b.ToTable("tag_implications", t =>
                     {
                         t.HasCheckConstraint("ck_tag_implication_no_self", "antecedent_id <> consequent_id");
                     });
@@ -626,13 +642,13 @@ partial class _20261216033140_full_init
 
         modelBuilder.Entity("AlterForm.Shared.Domain.Tag", b =>
             {
-                b.HasOne("AlterForm.Shared.Domain.Tag", "canonincal")
+                b.HasOne("AlterForm.Shared.Domain.Tag", "canonical")
                     .WithMany("aliases")
                     .HasForeignKey("canonical_id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("fk_tags_tags_canonical_id");
 
-                b.Navigation("canonincal");
+                b.Navigation("canonical");
             });
 
         modelBuilder.Entity("AlterForm.Shared.Domain.TagImplication", b =>
@@ -642,14 +658,14 @@ partial class _20261216033140_full_init
                     .HasForeignKey("antecedent_id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
-                    .HasConstraintName("fk_tag_implication_tags_antecedent_id");
+                    .HasConstraintName("fk_tag_implications_tags_antecedent_id");
 
                 b.HasOne("AlterForm.Shared.Domain.Tag", "consequent")
                     .WithMany("implied_by")
                     .HasForeignKey("consequent_id")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
-                    .HasConstraintName("fk_tag_implication_tags_consequent_id");
+                    .HasConstraintName("fk_tag_implications_tags_consequent_id");
 
                 b.Navigation("antecedent");
 

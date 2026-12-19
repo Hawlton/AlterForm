@@ -3,6 +3,7 @@
 @using AlterForm.Shared
 @using AlterForm.Shared.AntiPatterns
 @using AlterForm.Shared.Domain.Enums
+@using System.Net.Http.Headers
 @inject HttpClient http
 @inject DialogService dialog
 @inject NavigationManager nav
@@ -155,34 +156,57 @@
         if(e.File == null || await validate_client_file(e.File, "Custom Thumbnail") == false) return;
         custom_thumbnail = await e.File.RequestImageFileAsync("image/webp", 150, 150);
     }
+
+    //TODO: Add batch uploads 
     async Task upload()
     {
-        if(submission == null)
+        Console.WriteLine("Attempting upload");
+        if(submission == null || uploading == true)
         {
             await dialog.Alert("Please select a valid submission file", "No file selected", new AlertOptions{OkButtonText="Ok"});
+            uploading = false;
             return;
         }
         uploading = true;
-        using var metadata = JsonContent.Create(dto);
-        using var post = new MultipartFormDataContent();
-        if(custom_thumbnail != null) post.Add(new StreamContent(custom_thumbnail.OpenReadStream(config.size_limit)), "thumbnail");
-        post.Add(new StreamContent(submission.OpenReadStream(config.size_limit)), "artwork");
-        post.Add(metadata, "metadata");
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/artwork/upload") {Content = post}; // Won't stop getting 400 responses help
-        if(af_state.GetAntiforgeryToken() is {} token) request.Headers.Add("RequestVerificationToken", token.Value);
-        else throw new InvalidOperationException("Could not get anti-forgery token");
-        var response = await http.SendAsync(request);
-        if (!response.IsSuccessStatusCode)
+        try
         {
-            Console.WriteLine($"Status Code: {response.StatusCode}");
+            if(string.IsNullOrEmpty(dto.title) || string.IsNullOrEmpty(dto.description)) throw new NullReferenceException("Title or description is empty");
+            using var post = new MultipartFormDataContent();
+            post.Add(new StringContent(dto.title), nameof(ContentDTO.title));
+            post.Add(new StringContent(dto.description), nameof(ContentDTO.description));
+            post.Add(new StringContent(((int)dto.rating).ToString()), nameof(ContentDTO.rating));
+            post.Add(new StringContent(((int)dto.kind).ToString()), nameof(ContentDTO.kind));
+            post.Add(new StringContent(((int)dto.visibility).ToString()), nameof(ContentDTO.visibility));
+            post.Add(new StringContent(dto.comments_enabled.ToString()), nameof(ContentDTO.comments_enabled));
+            foreach (var tag in dto.tag_list) post.Add(new StringContent(tag), nameof(ContentDTO.tag_list));
+
+            var art = new StreamContent(submission.OpenReadStream(config.size_limit));
+            art.Headers.ContentType = new MediaTypeHeaderValue(submission.ContentType);
+            post.Add(art, "artwork", submission.Name);
+
+            if (custom_thumbnail != null)
+            {
+                var thumb = new StreamContent(custom_thumbnail.OpenReadStream(config.size_limit));
+                thumb.Headers.ContentType = new MediaTypeHeaderValue(custom_thumbnail.ContentType);
+                post.Add(thumb, "thumbnail", custom_thumbnail.Name);
+            }
+
+            var token = af_state.GetAntiforgeryToken() ?? throw new InvalidOperationException("Could not get anti-forgery token");
+            post.Headers.Add("RequestVerificationToken", token.Value);
+            var response = await http.PostAsync("/api/artwork/upload", post);
+            response.EnsureSuccessStatusCode();
+            uploading = false;
+            nav.NavigateTo("/");
         }
-        if(response.IsSuccessStatusCode) nav.NavigateTo("/");
+        catch(Exception ex)
+        {
+            await dialog.Alert($"Error: {ex.Message}", "Upload Failed", new AlertOptions{OkButtonText="Ok"});
+        }
         uploading = false;
     }
 
     void tag_field_keypress(KeyboardEventArgs e)
     {
-        Console.WriteLine($"Tag Field Key Press: {e.Key}");
         if(e.Key == "Enter" || e.Key == ",") add_tag();
     }
 

@@ -1,0 +1,11 @@
+@page "/artwork/view/{id}"
+@using AlterForm.Shared.Domain
+@using Microsoft.EntityFrameworkCore
+@using Radzen.Documents.Markdown
+@inject IDbContextFactory<AlterDB> context
+
+@code {
+    [SupplyParameterFromQuery] public Guid id {get;set;}
+
+}
+

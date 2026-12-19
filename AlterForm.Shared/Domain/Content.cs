@@ -11,24 +11,31 @@ public class Content
     protected Content() {}
     protected Content(ContentDTO dto, ContentMeta meta)
     {
-        title = !string.IsNullOrWhiteSpace(dto.title) && dto.title.Length > 30 ? dto.title : throw new ArgumentException("Invalid title submitted");
+        // We like redundant validation around here.
+        title = string.IsNullOrWhiteSpace(dto.title) ? throw new ArgumentException("Invalid title submitted") : dto.title;
         description = AlterHtml.sanitize(dto.description);
         size = meta.alter_stream.Length;
+        file_path = meta.file_path;
+        author_id = meta.verified_author;
         kind = Enum.IsDefined<ContentKind>(dto.kind) ? dto.kind : throw new ArgumentException("Invalid Content Kind submitted");
         rating = Enum.IsDefined<MaturityRating>(dto.rating) ? dto.rating : throw new ArgumentException("Invalid Rating submitted");
     }
     [Key] public Guid id {get;set;}
+    public Guid author_id {get;set;}
     public string? title {get;set;}
     public string? description {get;set;}
     public string content_type {get;set;} = "image/png";
     public string? file_path {get;set;} 
     public long size {get;set;} = 0;
+    public int like_count {get;set;} = 0;
     public ContentKind kind {get;set;}
     public MaturityRating rating {get;set;} = MaturityRating.General;
     public ContentVisibility visibility {get;set;} = ContentVisibility.Public;
     public ContentModeration mod_state {get;set;} = ContentModeration.Ok;
     public ICollection<ContentTag> tags {get;} = new List<ContentTag>();
     public bool enable_comments {get;set;} = true;
+    public DateTimeOffset uploaded_at {get;set;} = DateTimeOffset.UtcNow;
+    public DateTimeOffset last_edit_at {get;set;} = DateTimeOffset.UtcNow;
 
 }
 

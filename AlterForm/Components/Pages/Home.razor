@@ -1,14 +1,19 @@
 ﻿@page "/"
+@using AlterForm.Client.Pages.Islands
+@using AlterForm.Shared.Domain
+@using AlterForm.Shared.Domain.Enums
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.EntityFrameworkCore.Internal
+@inject IDbContextFactory<AlterDB> context
 
-<PageTitle>Home</PageTitle>
+<PageTitle>//Home</PageTitle>
 
 <div class="home-page-top">
     <RadzenCard>
-        <h4>Trending</h4>
-        <p>(Radzen Carousel)</p>
+        <FeaturedArtwork featured="trending"></FeaturedArtwork>
     </RadzenCard>
     <RadzenCard Style="max-width: 50%">
-        <h4>Announcements</h4>
+        <h4>//Announcements</h4>
         <p>AlterForm is a free and open source furry art gallery web app.
             We're all tired of new furry "platforms" that all suck at moderation.
             AlterForm leaves moderation and hosting up to the community and provides a solid foundation
@@ -19,8 +24,17 @@
 </div>
 <hr />
 <RadzenCard>
-    <h4>Gallery</h4>
-    <RadzenCard Variant="Variant.Outlined">
-
-    </RadzenCard>
+    <h4>//Latest</h4>
 </RadzenCard>
+
+@code {
+    List<Artwork> latest = new();
+    List<Artwork> trending = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var db = await context.CreateDbContextAsync() ?? throw new InvalidOperationException("Could not create DB Context");
+        latest = await db.artwork.Where(a => a.visibility == ContentVisibility.Public && a.mod_state == ContentModeration.Ok ).OrderBy(d => d.uploaded_at).Take(10).ToListAsync();
+        trending = latest.OrderByDescending(l => l.like_count).Take(5).ToList();
+    }
+}
